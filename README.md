@@ -498,18 +498,3 @@ This connects:
 * non-equilibrium dynamics;
 * geometric decomposition of biological flows.
 
----
-
-# Citation
-
-If you use this repository, please cite:
-
-```text
-[Paper title here]
-```
-
----
-
-# Authors
-
-Human Mutation Field project.
