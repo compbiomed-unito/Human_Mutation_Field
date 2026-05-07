@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-# -*- coding: utf-8 -*-
-
 """
 Full analysis script for the Chargaff project.
 
@@ -47,7 +44,7 @@ sns.set_style("whitegrid")
 # Colors
 COLOR_GREEN = "#8FA98F"   # main model color
 COLOR_ROSE  = "#B98F8F"   # baseline / reference
-COLOR_KDE   = "#4B5C4B"   # KDE contour color (as requested)
+COLOR_KDE   = "#4B5C4B"   # KDE contour color 
 
 # ---------------------------------------------------------------------
 # Helpers
@@ -302,7 +299,7 @@ def plot_kmer_detailed(k_mer: int):
     seen = set()
     for w, p in Pk.items():
         rc = rev_complement(w)
-        # avoid counting both (w,rc) and (rc,w)
+        
         key_pair = tuple(sorted([w, rc]))
         if rc in Pk and key_pair not in seen:
             xs.append(p)
