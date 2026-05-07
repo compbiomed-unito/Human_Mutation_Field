@@ -54,7 +54,7 @@ def set_seed(seed=1337):
 set_seed(1337)
 
 # ---------------------------------------------------------------------
-# Utility biologiche / dati
+# Utility 
 # ---------------------------------------------------------------------
 
 def rev_com(s, bc={"A": "T", "C": "G", "G": "C", "T": "A"}):
@@ -73,11 +73,7 @@ def one_hot_list(seq: str):
 
 
 def get_data_2(fname: str) -> Dict[Tuple[str, str], float]:
-    """
-    Carica mutation rates 7-mer -> 7-mer dal file ng-Copy1.3511-tab8.csv.
-    Restituisce:
-        d[(ref, alt)] = mean_mut_rate
-    """
+
     d = {}
     with open(fname) as f:
         for line in f:
@@ -91,11 +87,7 @@ def get_data_2(fname: str) -> Dict[Tuple[str, str], float]:
 
 
 def make_input_list(d: Dict[Tuple[str, str], float]):
-    """
-    Crea X1, X2, y con:
-        y = log(P(a->b)/P(b->a))
-    duplicando le coppie in entrambe le direzioni.
-    """
+
     seen = set()
     X1, X2, y = [], [], []
     for s1, s2 in d:
@@ -172,17 +164,11 @@ class QuadDataset(Dataset):
 
 
 # ---------------------------------------------------------------------
-# Modelli neurali (PATCH STABILE)
+# Models
 # ---------------------------------------------------------------------
 
 class BaseFeatureNet(nn.Module):
-    """
-    Backbone:
-      - primo Conv1d: kernel = interaction_len, padding 'same'
-      - conv 1x1 intermedie con BN+ReLU
-      - ultimo Conv1d 1x1 -> 1 canale, uscita lineare
-      - GAP + flatten
-    """
+   
     def __init__(self, filters=[8, 8, 8], interaction_len=1):
         super().__init__()
         layers = []
@@ -234,11 +220,7 @@ class SiameseDiff(nn.Module):
 
 
 class SiameseTwoHeads(nn.Module):
-    """
-    Modello edotto di Chargaff:
-        main = 0.5*(E(w)+E(rc(w))) - 0.5*(E(w')+E(rc(w')))
-        aux  = E(w) - E(rc(w))   (che vogliamo ≈ 0)
-    """
+    
     def __init__(self, base):
         super().__init__()
         self.base = base
@@ -354,7 +336,7 @@ def train_twoheads(model, X1, X2, y,
 
 
 # ---------------------------------------------------------------------
-# Energia → P_k(w) (come eval_Pk_general)
+# Energy → P_k(w) 
 # ---------------------------------------------------------------------
 
 @torch.no_grad()
@@ -375,17 +357,7 @@ def eval_Pk_general(base_net: BaseFeatureNet,
                     k_mer: int,
                     center_index: int = 3,
                     batch_size: int = 1024):
-    """
-    Raggruppa le 7-mer in bucket per k-mer w di lunghezza k_mer che
-    contiene la base centrale, e calcola:
 
-        E_m(w) = -log sum_s exp(-E(s))  (free energy marginalizzata)
-        P_k(w) ∝ exp(-E_m(w))
-
-    Restituisce:
-        Pk: dict w -> P_k(w)
-        Em: dict w -> E_m(w)
-    """
     buckets = {}
     seen = set()
     any_key = next(iter(d))
@@ -419,7 +391,7 @@ def eval_Pk_general(base_net: BaseFeatureNet,
 
 
 # ---------------------------------------------------------------------
-# Chargaff & frequenze genomiche
+# Chargaff & Genomic Frequencies
 # ---------------------------------------------------------------------
 
 def evaluate_chargaff(P: Dict[str, float]) -> float:
@@ -436,11 +408,7 @@ def evaluate_chargaff(P: Dict[str, float]) -> float:
 
 
 def load_kmer_frequencies(fname: str) -> Dict[str, Tuple[float, float]]:
-    """
-    Legge Human_DNA.kmX.txt nel formato:
-        kmer  freq [std]
-    separati da spazio o tab.
-    """
+
     freqs = {}
     with open(fname) as f:
         for line in f:
@@ -483,10 +451,7 @@ def save_kmer_stats(k_mer: int,
                     Em: Dict[str, float],
                     genome_freqs: Dict[str, Tuple[float, float]] | None,
                     model_name: str):
-    """
-    Salva un CSV per ogni modello/k con:
-        kmer, Pk, Em, genome_freq, genome_std
-    """
+
     out_path = os.path.join(OUT_DIR, f"{model_name}_kmer{k_mer}_stats.csv")
     with open(out_path, "w") as f:
         f.write("kmer,Pk,Em,genome_freq,genome_std\n")
@@ -505,42 +470,42 @@ def save_kmer_stats(k_mer: int,
 # ---------------------------------------------------------------------
 
 def main():
-    # 1) Carica / costruisce X1,X2,y
-    if os.path.exists("mutation_pairs.npz"):
-        data = np.load("mutation_pairs.npz")
+    
+    if os.path.exists("../data/mutation_pairs.npz"):
+        data = np.load("../data/mutation_pairs.npz")
         X1, X2, y = data["X1"], data["X2"], data["y"]
         print("Loaded mutation_pairs.npz:", X1.shape, X2.shape, y.shape)
     else:
-        print("mutation_pairs.npz non trovato, leggo ng-Copy1.3511-tab8.csv...")
-        d = get_data_2("ng-Copy1.3511-tab8.csv")
+        print("mutation_pairs.npz not found, reading ng-Copy1.3511-tab8.csv...")
+        d = get_data_2("../data/ng-Copy1.3511-tab8.csv")
         X1, X2, y = make_input_list(d)
-        np.savez("mutation_pairs.npz", X1=X1, X2=X2, y=y)
+        np.savez("../data/mutation_pairs.npz", X1=X1, X2=X2, y=y)
         print("Saved mutation_pairs.npz")
 
-    # anche d serve per eval_Pk_general
-    d = get_data_2("ng-Copy1.3511-tab8.csv")
+    
+    d = get_data_2("../data/ng-Copy1.3511-tab8.csv")
 
-    # 2) allena modello BASE e TWO-HEADS con k nel plateau (es. 4)
+    
     chosen_k = 4
-    print(f"\n=== Training modello BASE con interaction_len={chosen_k} ===")
+    print(f"\n=== Training BASE with interaction_len={chosen_k} ===")
     base_model = SiameseDiff(BaseFeatureNet([8, 8, 8], interaction_len=chosen_k))
     base_model = train_base(base_model, X1, X2, y)
 
-    print(f"\n=== Training modello TWO-HEADS con interaction_len={chosen_k} ===")
+    print(f"\n=== Training TWO-HEADS with interaction_len={chosen_k} ===")
     two_model = SiameseTwoHeads(BaseFeatureNet([8, 8, 8], interaction_len=chosen_k))
     two_model = train_twoheads(two_model, X1, X2, y)
 
     base_net_base: BaseFeatureNet = base_model.base
     base_net_two: BaseFeatureNet = two_model.base
 
-    # 3) per k_mer = 1..7: Pk(w), Chargaff, corr_genoma per entrambi i modelli
+    
     k_list = [1, 2, 3, 4, 5, 6, 7]
     summary_rows = []
 
     for k_mer in k_list:
         print(f"\n=== k-mer = {k_mer} ===")
 
-        # ----- MODELLO BASE -----
+        # ----- BASE -----
         Pk_base, Em_base = eval_Pk_general(base_net_base, d, k_mer=k_mer, center_index=3)
         chargaff_base = evaluate_chargaff(Pk_base)
 
@@ -554,7 +519,7 @@ def main():
 
         save_kmer_stats(k_mer, Pk_base, Em_base, freqs, model_name=f"base")
 
-        # ----- MODELLO TWO-HEADS -----
+        # -----  TWO-HEADS -----
         Pk_two, Em_two = eval_Pk_general(base_net_two, d, k_mer=k_mer, center_index=3)
         chargaff_two = evaluate_chargaff(Pk_two)
 
@@ -576,7 +541,7 @@ def main():
         print(f"  BASE:     Chargaff={chargaff_base:.4f}, corr_genome={corr_genome_base:.4f}")
         print(f"  TWOHEADS: Chargaff={chargaff_two:.4f}, corr_genome={corr_genome_two:.4f}")
 
-    # 4) salviamo riassunto e facciamo figure
+    
     import csv
     summary_path = os.path.join(OUT_DIR, "summary_kmer_chargaff_twoheads.csv")
     with open(summary_path, "w", newline="") as f:
@@ -588,7 +553,7 @@ def main():
                         r["corr_genome_base"], r["corr_genome_twoheads"]])
     print("Saved", summary_path)
 
-    # Figure Chargaff
+ 
     ks = [r["k_mer"] for r in summary_rows]
     cb = [r["chargaff_base"] for r in summary_rows]
     ct = [r["chargaff_twoheads"] for r in summary_rows]
@@ -605,7 +570,7 @@ def main():
     plt.savefig(os.path.join(OUT_DIR, "kmer_chargaff_base_vs_twoheads.png"), dpi=150)
     plt.close()
 
-    # Figure correlazione con frequenze genomiche
+    
     gb = [r["corr_genome_base"] for r in summary_rows]
     gt = [r["corr_genome_twoheads"] for r in summary_rows]
 
@@ -621,8 +586,7 @@ def main():
     plt.savefig(os.path.join(OUT_DIR, "kmer_genomecorr_base_vs_twoheads.png"), dpi=150)
     plt.close()
 
-    print("\n=== Fine analisi 4.1 + 4.2 ===")
-    print("Risultati in:", OUT_DIR)
+    print("Results in:", OUT_DIR)
 
 
 if __name__ == "__main__":
