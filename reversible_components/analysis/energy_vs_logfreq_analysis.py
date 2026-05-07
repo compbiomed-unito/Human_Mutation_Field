@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-# -*- coding: utf-8 -*-
-
 """
 Energy vs -log(genome frequency) analysis for k-mers.
 
@@ -36,9 +33,9 @@ DATA_DIR = "."   # directory where kmer{k}_energies_vs_genome.csv live
 FIG_DIR  = "figures_energy_logfreq"
 os.makedirs(FIG_DIR, exist_ok=True)
 
-# Colors (as requested)
+# Colors 
 COLOR_GREEN = "#8FA98F"   # main model color
-COLOR_ROSE  = "#B98F8F"   # not strictly needed here, but kept for consistency
+COLOR_ROSE  = "#B98F8F"   
 COLOR_KDE   = "#4B5C4B"   # KDE contour color
 
 # Global plotting style
@@ -78,7 +75,7 @@ def analyze_energy_vs_logfreq_for_k(k: int) -> dict:
     print(f"[LOAD] k={k} from {fname}")
     df = pd.read_csv(fname)
 
-    # We need valid genome_freq > 0 and finite Em
+    
     mask = (
         df["genome_freq"].notna() &
         (df["genome_freq"] > 0) &
@@ -100,7 +97,7 @@ def analyze_energy_vs_logfreq_for_k(k: int) -> dict:
     print(f"[INFO] k={k}: Pearson(Em, -log freq) = {r:.4f} (n={len(X)})")
 
     # ------------------------------------------------------------------
-    # SCATTER + KDE (jointplot style, but implemented manually)
+    # SCATTER + KDE 
     # ------------------------------------------------------------------
     fig, ax = plt.subplots(figsize=(6, 5))
 
