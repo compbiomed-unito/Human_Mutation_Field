@@ -1,21 +1,3 @@
-#!/usr/bin/env python
-# -*- coding: utf-8 -*-
-
-"""
-Baseline SimpleMLP – 20 random train/test splits
-
-- Carica le mutazioni da ng-Copy1.3511-tab8.csv
-- Costruisce (X1, X2, y) con make_input_list
-- Esegue 20 run:
-    * train_test_split (75% train, 25% test, random_state diverso)
-    * allena SimpleMLP su train
-    * valuta Pearson e MSE su test
-    * salva le predizioni di test (opzionale, ma utile per scatter)
-- Salva:
-    baseline_simplemlp_20runs_metrics.csv
-    baseline_simplemlp_run{r}_test_predictions.csv
-"""
-
 import math, random
 from typing import Tuple, List, Dict
 
@@ -29,17 +11,10 @@ import torch
 import torch.nn as nn
 
 # ============================================================
-# 0. Utility di base (copiate dal tuo script)
+# 0. Base Utilities
 # ============================================================
 
 def get_data_2(fname, which="mean"):
-    """
-    Legge il file ng-Copy1.3511-tab8.csv e costruisce il dizionario:
-        d[(s1, s2)] = prob
-    dove prob è:
-      - media delle 3 popolazioni se which="mean"
-      - oppure la colonna specifica (2=afr, 3=asn, 4=eur)
-    """
     d = {}
     for line in open(fname):
         if line.find("Reference-sequences") < 0:
@@ -204,8 +179,8 @@ def safe_pearson(x: np.ndarray, y: np.ndarray) -> float:
 # ============================================================
 
 def main():
-    # 1) Carica dati mutazioni
-    csv_path = "ng-Copy1.3511-tab8.csv"   # modifica se è in un'altra cartella
+  
+    csv_path = "../data/ng-Copy1.3511-tab8.csv"   # Utilize your local path if different
     d = get_data_2(fname=csv_path, which="mean")
 
     X1, X2, y = make_input_list(d)
@@ -217,13 +192,13 @@ def main():
 
     metrics = []
 
-    # 3) 20 run con diversi split
+   
     N_RUNS = 20
 
     for run in range(1, N_RUNS + 1):
         print(f"\n=== SimpleMLP baseline – RUN {run}/{N_RUNS} ===")
 
-        # Random seed diverso per ogni run
+        # Random seed 
         rs = 123 + run
 
         XL1, XT1, XL2, XT2, y_train, y_test = train_test_split(
@@ -247,7 +222,7 @@ def main():
             verbose=0
         )
 
-        # Predici su test
+        
         y_pred = predict_simple(model, XT1, XT2)
 
         pear = safe_pearson(y_pred, y_test)
@@ -255,7 +230,7 @@ def main():
 
         print(f"[RUN {run}] Pearson = {pear:.4f}, MSE = {mse:.6f}")
 
-        # Salva predizioni di test (opzionale ma utile)
+        
         pred_fname = f"baseline_simplemlp_run{run}_test_predictions.csv"
         df_pred = pd.DataFrame({
             "y_true": y_test.astype(float),
@@ -271,7 +246,7 @@ def main():
             "random_state": rs
         })
 
-    # 4) Salva le metriche e fai un piccolo riassunto
+   
     df_metrics = pd.DataFrame(metrics)
     df_metrics.to_csv("baseline_simplemlp_20runs_metrics.csv", index=False)
     print("\n=== Summary over 20 runs ===")
