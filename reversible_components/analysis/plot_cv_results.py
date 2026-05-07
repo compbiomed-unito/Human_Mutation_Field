@@ -36,19 +36,19 @@ import matplotlib.patches as mpatches
 OUT_DIR = "results_twoheads_analysis"
 os.makedirs(OUT_DIR, exist_ok=True)
 
-path = ".../Human_Mutation_Field/results_twoheads/"
+path = "../Human_Mutation_Field/results_twoheads/"
 FOLDS_BASE = path + "folds_base.csv"
 FOLDS_TWOH = path + "folds_twoheads.csv"
 SUM_BASE   = path + "summary_base.csv"
 SUM_TWOH   = path + "summary_twoheads.csv"
 
-# Upper bound (baseline MLP) Pearson – change if needed
+# Upper bound (baseline MLP) Pearson 
 BASELINE_PEARSON = 0.946
 
 # Colors
 COLOR_BASE   = "#8FA98F"  # green – base model
 COLOR_TWOH   = "#B98F8F"  # rose – two-heads model
-COLOR_KDE    = "#4B5C4B"  # (not used here, but for consistency if needed)
+COLOR_KDE    = "#4B5C4B" 
 
 # Global style
 sns.set_style("whitegrid")
@@ -130,7 +130,7 @@ def plot_plateau_metric(
         ax=ax,
     )
 
-    # --- baseline line (optional) ---
+    # --- baseline line ---
     handles = []
     if baseline_value is not None:
         baseline_line = ax.axhline(
@@ -225,7 +225,7 @@ plot_plateau_metric(
     title="Base model – Pearson vs k (20-fold CV)",
 )
 
-# MSE plateau for BASE (no baseline here, unless you have a reference MSE)
+# MSE plateau for BASE
 plot_plateau_metric(
     df_folds=dfb,
     metric="mse",
