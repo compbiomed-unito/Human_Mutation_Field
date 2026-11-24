@@ -1,0 +1,6 @@
+/results/
+/extended_validation_outputs/
+/.venv/
+**/__pycache__/
+**/.ipynb_checkpoints/
+*.pyc

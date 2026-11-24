@@ -28,7 +28,8 @@ The project models directional mutation asymmetries between 7-mers using energy-
 * genomic k-mer statistics;
 * population-specific mutational energies;
 * irreversible cycle structure;
-* Hodge decomposition of mutational flows.
+* Hodge decomposition of mutational flows;
+* independent validation using rare variants and family-based de novo mutations, including held-out prediction.
 
 The core object of study is:
 
@@ -66,15 +67,25 @@ Human_Mutation_Field/
 │       ├── energy_vs_logfreq_analysis.py
 │       └── paper_figures.py
 │
-└── irreversible_components/
-    └── irreversible_components.ipynb
+├── irreversible_components/
+│   └── irreversible_components.ipynb
+│
+└── independent_validation/
+    ├── README.md
+    ├── requirements.txt
+    ├── prepare_dnm_counts.py
+    ├── mutation_field_utils.py
+    ├── extended_validation.py
+    ├── plot_figure7.py
+    ├── carlson_validation.py
+    └── jonsson_validation.py
 ```
 
 ---
 
 # Data
 
-The `data/` folder contains:
+The `data/` folder is local and not distributed with this repository. See [data download instructions](data/README.md). The original analyses expect:
 
 | File                                        | Description                               |
 | ------------------------------------------- | ----------------------------------------- |
@@ -107,7 +118,7 @@ conda activate human-mutation-field
 ## 2. Install dependencies
 
 ```bash
-pip install numpy pandas scipy scikit-learn matplotlib seaborn torch jupyter
+python -m pip install -r requirements.txt
 ```
 
 If you have a CUDA GPU, install the appropriate CUDA-enabled PyTorch version from:
@@ -119,6 +130,8 @@ https://pytorch.org/get-started/locally/
 ---
 
 # Quick Start
+
+**Legacy workflow note:** Several original scripts resolve inputs and outputs relative to the working directory, not the script location. The commands below identify the entry points; adjust the working directory and script-specific input paths for the original analyses. The independent-validation workflow below uses explicit shared data paths.
 
 ## Baseline model
 
@@ -196,7 +209,7 @@ Open:
 irreversible_components/irreversible_components.ipynb
 ```
 
-or execute the exported Python version.
+and execute its cells.
 
 ---
 
@@ -398,7 +411,7 @@ This notebook studies non-equilibrium structure in the mutation field.
 Computes 3-cycle affinities:
 
 ```math
-\Sigma = \phi_{ab} + \phi_{bc} + \phi_{ca}
+\mathcal{A} = \phi_{ab} + \phi_{bc} + \phi_{ca}
 ```
 
 where:
@@ -413,7 +426,7 @@ The notebook evaluates:
 * median absolute cycle affinity:
 
 ```math
-median(|\Sigma|)
+median(|\mathcal{A}|)
 ```
 
 * fraction of large cycles;
@@ -455,6 +468,36 @@ r_{max}
 ```
 
 obtainable using only gradient/reversible structure.
+
+---
+
+# Independent Validation
+
+The [independent_validation/](independent_validation/README.md) directory reproduces Figure 7 and the independent-validation analyses in the manuscript:
+
+* Signed cycle affinities across Aggarwala–Voight and Carlson mutation spectra.
+* Complete-cycle affinity comparisons with Jónsson family-based de novo mutations.
+* Conditional multinomial models retaining zero-count destinations.
+* Conservative exclusion of CpG-compatible flanks and five-fold reverse-complement-block cross-validation.
+
+Download the original datasets using [data/README.md](data/README.md). From the repository root:
+
+```bash
+cd independent_validation
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python prepare_dnm_counts.py
+python extended_validation.py --data-dir ../data --output-dir results --bootstrap 1000
+```
+
+To regenerate Figure 7 from existing numerical outputs:
+
+```bash
+python plot_figure7.py --results-dir results --output-dir results
+```
+
+All raw and processed data remain local. The conditional model evaluates mutation destinations, not absolute mutation rates; held-out evaluation concerns sequence contexts within the same de novo cohort.
 
 ---
 

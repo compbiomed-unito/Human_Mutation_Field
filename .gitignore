@@ -210,3 +210,13 @@ __marimo__/
 *.npy
 *.txt
 *.npz
+
+# Local biological inputs and derived data
+/data/*
+!/data/README.md
+/independent_validation/results/
+/independent_validation/extended_validation_outputs/
+.Rhistory
+# Keep dependency manifests under version control despite *.txt
+!requirements.txt
+!**/requirements.txt
